@@ -800,13 +800,13 @@ pub struct UdpConnection {
 }
 
 impl UdpConnection {
-    /// Create a new UDP connection bound to the 5353 local port.
+    /// Create a new UDP connection bound to an ephemeral local port.
     ///
     /// The socket is created in non-connected mode and can send to arbitrary
     /// remote endpoints via `send_packet`. All sends are bounded by
     /// `global_timeout`.
     pub async fn new(global_timeout: Duration) -> Result<Self, CoreError> {
-        let socket = UdpSocket::bind("[::]:5353").await?;
+        let socket = UdpSocket::bind("[::]:0").await?;
         Ok(Self {
             socket,
             global_timeout,

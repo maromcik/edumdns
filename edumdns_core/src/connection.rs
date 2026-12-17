@@ -117,10 +117,7 @@ where
     /// - `Ok(Some(T))` on successful decode of the next frame.
     /// - `Ok(None)` when the stream is closed (EOF) before a frame is read.
     /// - `Err(CoreError)` on I/O failure, decode error, or timeout.
-    async fn receive_next<T>(
-        &mut self,
-        timeout: Option<Duration>,
-    ) -> Result<Option<T>, CoreError>
+    async fn receive_next<T>(&mut self, timeout: Option<Duration>) -> Result<Option<T>, CoreError>
     where
         T: Decode<()>,
     {
@@ -321,7 +318,7 @@ where
                     .map_err(|e| {
                         CoreError::TokioOneshotChannelError(format!("Could not send value {e:?}"))
                     })?;
-            },
+            }
             TcpConnectionMessage::Flush => {
                 actor.framed_sink.flush().await.map_err(CoreError::from)?;
             }
@@ -418,7 +415,7 @@ impl TcpConnectionHandle {
     pub fn stream_to_framed(
         stream: TcpStream,
         global_timeout: Duration,
-        buffer_capacity: usize
+        buffer_capacity: usize,
     ) -> Result<Self, CoreError> {
         let channels = TcpConnectionActorChannels::new(buffer_capacity);
 
@@ -450,7 +447,7 @@ impl TcpConnectionHandle {
     pub async fn connect(
         conn_socket_addr: &str,
         global_timeout: Duration,
-        buffer_capacity: usize
+        buffer_capacity: usize,
     ) -> Result<Self, CoreError> {
         let channels = TcpConnectionActorChannels::new(buffer_capacity);
 
@@ -484,7 +481,7 @@ impl TcpConnectionHandle {
         domain: &str,
         client_config: Arc<ClientConfig>,
         global_timeout: Duration,
-        buffer_capacity: usize
+        buffer_capacity: usize,
     ) -> Result<Self, CoreError> {
         let channels = TcpConnectionActorChannels::new(buffer_capacity);
 
@@ -519,7 +516,7 @@ impl TcpConnectionHandle {
         stream: TcpStream,
         server_config: Arc<ServerConfig>,
         global_timeout: Duration,
-        buffer_capacity: usize
+        buffer_capacity: usize,
     ) -> Result<Self, CoreError> {
         let channels = TcpConnectionActorChannels::new(buffer_capacity);
 
@@ -554,7 +551,7 @@ impl TcpConnectionHandle {
         domain: &str,
         client_config: Arc<ClientConfig>,
         global_timeout: Duration,
-        buffer_capacity: usize
+        buffer_capacity: usize,
     ) -> Result<Self, CoreError> {
         let channels = TcpConnectionActorChannels::new(buffer_capacity);
 
@@ -803,13 +800,13 @@ pub struct UdpConnection {
 }
 
 impl UdpConnection {
-    /// Create a new UDP connection bound to an ephemeral local port.
+    /// Create a new UDP connection bound to the 5353 local port.
     ///
     /// The socket is created in non-connected mode and can send to arbitrary
     /// remote endpoints via `send_packet`. All sends are bounded by
     /// `global_timeout`.
     pub async fn new(global_timeout: Duration) -> Result<Self, CoreError> {
-        let socket = UdpSocket::bind("[::]:0").await?;
+        let socket = UdpSocket::bind("[::]:5353").await?;
         Ok(Self {
             socket,
             global_timeout,
